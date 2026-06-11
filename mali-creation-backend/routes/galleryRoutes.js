@@ -1,7 +1,6 @@
 const express = require("express");
 const multer = require("multer");
 const { v4: uuidv4 } = require("uuid");
-
 const Gallery = require("../models/Gallery");
 const supabase = require("../config/supabase");
 
@@ -41,34 +40,69 @@ router.post("/", upload.single("image"), async (req, res) => {
     const fileExt = req.file.originalname.split(".").pop();
     const fileName = `${uuidv4()}.${fileExt}`;
     const filePath = `gallery/${fileName}`;
+    const bucket = process.env.SUPABASE_BUCKET || "mali-images";
 
     const { error: uploadError } = await supabase.storage
-      .from(process.env.SUPABASE_BUCKET)
+      .from(bucket)
       .upload(filePath, req.file.buffer, {
         contentType: req.file.mimetype,
         upsert: false,
       });
 
     if (uploadError) {
-      console.error(uploadError);
+      console.error("Supabase upload error:", uploadError);
       return res.status(500).json({ message: "Supabase image upload failed" });
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from(process.env.SUPABASE_BUCKET)
-      .getPublicUrl(filePath);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
 
     const galleryItem = await Gallery.create({
       title,
       categoryId: categoryId || undefined,
-      imageUrl: publicUrlData.publicUrl,
+      imageUrl: data.publicUrl,
       imagePath: filePath,
     });
 
-    res.status(201).json(galleryItem);
+    return res.status(201).json(galleryItem);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Gallery upload failed" });
+    console.error("Gallery upload error:", error);
+    return res.status(500).json({ message: "Gallery upload failed" });
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  try {
+    console.log("DELETE GALLERY ID:", req.params.id);
+
+    const item = await Gallery.findById(req.params.id);
+    console.log("FOUND GALLERY ITEM:", item ? item.title : "not found");
+    console.log("IMAGE PATH:", item?.imagePath);
+
+    if (!item) {
+      return res.status(404).json({ message: "Gallery item not found" });
+    }
+
+    if (item.imagePath) {
+      try {
+        const bucket = process.env.SUPABASE_BUCKET || "mali-images";
+        const { error: removeError } = await supabase.storage
+          .from(bucket)
+          .remove([item.imagePath]);
+
+        if (removeError) {
+          console.error("Supabase delete error:", removeError);
+        }
+      } catch (supabaseError) {
+        console.error("Supabase delete failed:", supabaseError);
+      }
+    }
+
+    await Gallery.findByIdAndDelete(req.params.id);
+
+    return res.json({ message: "Gallery item deleted successfully" });
+  } catch (error) {
+    console.error("Gallery delete error:", error);
+    return res.status(500).json({ message: "Gallery item delete failed" });
   }
 });
 

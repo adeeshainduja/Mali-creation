@@ -1,13 +1,9 @@
-import express from "express";
-import { sendMessage, getMessages } from "../controllers/contactController.js";
-import authMiddleware from "../middleware/authMiddleware.js";
+const express = require("express");
+const { sendMessage, getMessages } = require("../controllers/contactController");
 
 const router = express.Router();
 
-// Customer/public can send message
 router.post("/", sendMessage);
+router.get("/", getMessages);
 
-// Admin can view messages
-router.get("/", authMiddleware, getMessages);
-
-export default router;
+module.exports = router;

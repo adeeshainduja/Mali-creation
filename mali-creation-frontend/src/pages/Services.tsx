@@ -1,53 +1,61 @@
 import { Link } from "react-router-dom";
-import ImagePlaceholder from "../components/ImagePlaceholder";
 import ServiceCard from "../components/ServiceCard";
+import { localImageLabels } from "../assets/images";
 
 const services = [
   {
-    badge: "SHOP",
+    badge: localImageLabels.shop,
     title: "Shop Name Boards",
+    imageUrl: "/images/shop-name-board.jpg",
     description:
       "Eye-catching LED boards for shop fronts, counters, boutiques, cafes, salons, and small businesses.",
   },
   {
-    badge: "BDAY",
+    badge: localImageLabels.birthday,
     title: "Birthday Light Boards",
+    imageUrl: "/images/birthday-board.jpg",
     description:
       "Personalized birthday name boards and glowing party signs for surprise decorations and photo tables.",
   },
   {
-    badge: "WED",
+    badge: localImageLabels.wedding,
     title: "Wedding Boards",
+    imageUrl: "/images/wedding-board.jpg",
     description:
       "Elegant couple name boards, welcome signs, and warm stage decor for weddings and engagements.",
   },
   {
-    badge: "ROOM",
+    badge: localImageLabels.room,
     title: "Room Decor Boards",
+    imageUrl: "/images/room-decor-light.jpg",
     description:
       "Soft glowing room lights for bedrooms, studios, gaming corners, vanity spaces, and cozy home decor.",
   },
   {
-    badge: "SIGN",
+    badge: localImageLabels.business,
     title: "Business Sign Boards",
+    imageUrl: "/images/business-sign-board.jpg",
     description:
       "Professional sign boards for brands, offices, exhibitions, counters, and product displays.",
   },
   {
-    badge: "NAME",
+    badge: localImageLabels.name,
     title: "Custom Name Boards",
+    imageUrl: "/images/name-board.jpg",
     description:
       "Custom text, names, quotes, and initials made in your preferred color and board style.",
   },
   {
-    badge: "LOGO",
+    badge: localImageLabels.logo,
     title: "Logo Light Boards",
+    imageUrl: "/images/business-sign-board.jpg",
     description:
       "Bring your logo to life with glowing letters and a clean branded display for your space.",
   },
   {
-    badge: "EVNT",
+    badge: localImageLabels.event,
     title: "Event Decoration Boards",
+    imageUrl: "/images/wedding-board.jpg",
     description:
       "Decorative glowing boards for parties, launches, stalls, stage backdrops, and themed events.",
   },
@@ -69,11 +77,11 @@ const Services = () => {
             </p>
           </div>
 
-          <div className="rounded-[2rem] border border-yellow-100 bg-white p-6 shadow-soft">
-            <ImagePlaceholder
-              label="GLOW"
-              title="Your Idea, Our Glow"
-              className="min-h-[340px]"
+          <div className="flex justify-center lg:justify-end">
+            <img
+              src="/images/custom-led-boards-hero.png"
+              alt="Custom LED boards for shops, birthdays, weddings, and names"
+              className="w-full max-w-[620px] rounded-3xl object-cover shadow-soft"
             />
           </div>
         </div>

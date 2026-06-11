@@ -1,15 +1,15 @@
-import express from "express";
-import { register, login } from "../controllers/authController.js";
-import authMiddleware from "../middleware/authMiddleware.js";
+const express = require("express");
+const {
+  register,
+  login,
+  getMe,
+} = require("../controllers/authController");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
 router.post("/register", register);
 router.post("/login", login);
+router.get("/me", authMiddleware, getMe);
 
-// 🔒 Protected route
-router.get("/me", authMiddleware, (req, res) => {
-  res.json(req.admin);
-});
-
-export default router;
+module.exports = router;

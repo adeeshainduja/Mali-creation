@@ -1,29 +1,23 @@
-import jwt from "jsonwebtoken";
-import Admin from "../models/Admin.js";
+const jwt = require("jsonwebtoken");
+const Admin = require("../models/Admin");
 
 const authMiddleware = async (req, res, next) => {
-    let token;
+  let token;
 
-    if (req.headers.authorization?.startsWith("Bearer")) {
-        try {
-            // Get token
-            token = req.headers.authorization.split(" ")[1];
+  if (req.headers.authorization?.startsWith("Bearer")) {
+    try {
+      token = req.headers.authorization.split(" ")[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-            // Verify token
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.admin = await Admin.findById(decoded.id).select("-password");
 
-            // Get admin from DB
-            req.admin = await Admin.findById(decoded.id).select("-password");
-
-            next();
-        } catch (error) {
-            return res.status(401).json({ message: "Not authorized" });
-        }
+      return next();
+    } catch (error) {
+      return res.status(401).json({ message: "Not authorized" });
     }
+  }
 
-    if (!token) {
-        return res.status(401).json({ message: "No token" });
-    }
+  return res.status(401).json({ message: "No token" });
 };
 
-export default authMiddleware;
+module.exports = authMiddleware;

@@ -1,10 +1,17 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const contactSchema = new mongoose.Schema(
   {
-    name: String,
-    email: String,
-    phone: String,
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     message: {
       type: String,
       required: true,
@@ -13,4 +20,4 @@ const contactSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Contact", contactSchema);
+module.exports = mongoose.model("Contact", contactSchema);

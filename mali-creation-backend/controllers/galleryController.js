@@ -1,45 +1,65 @@
-import Gallery from "../models/Gallery.js";
-import supabase from "../utils/supabase.js";
+const { v4: uuidv4 } = require("uuid");
+const Gallery = require("../models/Gallery");
+const supabase = require("../config/supabase");
 
-// ✅ UPLOAD IMAGE
-export const uploadImage = async (req, res) => {
-    try {
-        const file = req.file;
-        const { title, categoryId } = req.body;
+const getGallery = async (req, res) => {
+  try {
+    const images = await Gallery.find()
+      .populate("categoryId")
+      .sort({ createdAt: -1 });
 
-        const fileName = Date.now() + "-" + file.originalname;
-
-        const { error } = await supabase.storage
-            .from("mali-images")
-            .upload(fileName, file.buffer, {
-                contentType: file.mimetype,
-            });
-
-        if (error) throw error;
-
-        const { data } = supabase.storage
-            .from("mali-images")
-            .getPublicUrl(fileName);
-
-        const newImage = await Gallery.create({
-            title,
-            categoryId,
-            imageUrl: data.publicUrl,
-        });
-
-        res.json(newImage);
-
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
+    return res.json(images);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
 };
 
-// ✅ GET ALL IMAGES  ← VERY IMPORTANT
-export const getGallery = async (req, res) => {
-    try {
-        const images = await Gallery.find().populate("categoryId");
-        res.json(images);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+const uploadImage = async (req, res) => {
+  try {
+    const { title, categoryId } = req.body;
+
+    if (!title) {
+      return res.status(400).json({ message: "Title is required" });
     }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Image is required" });
+    }
+
+    const fileExt = req.file.originalname.split(".").pop();
+    const fileName = `${uuidv4()}.${fileExt}`;
+    const filePath = `gallery/${fileName}`;
+    const bucket = process.env.SUPABASE_BUCKET || "mali-images";
+
+    const { error: uploadError } = await supabase.storage
+      .from(bucket)
+      .upload(filePath, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.error("Supabase upload error:", uploadError);
+      return res.status(500).json({ message: "Supabase image upload failed" });
+    }
+
+    const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+
+    const newImage = await Gallery.create({
+      title,
+      categoryId: categoryId || undefined,
+      imageUrl: data.publicUrl,
+      imagePath: filePath,
+    });
+
+    return res.status(201).json(newImage);
+  } catch (error) {
+    console.error("Gallery upload error:", error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = {
+  uploadImage,
+  getGallery,
 };

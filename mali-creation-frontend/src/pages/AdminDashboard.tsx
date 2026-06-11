@@ -9,7 +9,11 @@ import {
   deleteCategory,
   getCategories,
 } from "../api/categoryApi";
-import { getGalleryItems, uploadGalleryItem } from "../api/galleryApi";
+import {
+  deleteGalleryItem,
+  getGalleryItems,
+  uploadGalleryItem,
+} from "../api/galleryApi";
 import type { Category, GalleryItem } from "../types";
 import { getCategoryName } from "../utils/gallery";
 
@@ -132,6 +136,35 @@ const AdminDashboard = () => {
       setError("Gallery item could not be uploaded.");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleDeleteGalleryItem = async (itemId: string) => {
+    if (!itemId) {
+      setError("Gallery item id is missing.");
+      return;
+    }
+
+    const shouldDelete = window.confirm(
+      "Are you sure you want to delete this image?"
+    );
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    setMessage("");
+    setError("");
+
+    try {
+      await deleteGalleryItem(itemId);
+      setGalleryItems((currentItems) =>
+        currentItems.filter((item) => item._id !== itemId)
+      );
+      setMessage("Gallery item deleted successfully.");
+    } catch (deleteError) {
+      console.error("Gallery item delete failed:", deleteError);
+      setError("Gallery item could not be deleted.");
     }
   };
 
@@ -307,13 +340,26 @@ const AdminDashboard = () => {
               {galleryItems.length > 0 ? (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {galleryItems.map((item, index) => (
-                    <GalleryCard
+                    <div
                       key={item._id}
-                      title={item.title}
-                      categoryName={getCategoryName(item)}
-                      imageUrl={item.imageUrl}
-                      index={index}
-                    />
+                      className="overflow-hidden rounded-3xl border border-yellow-100 bg-white shadow-soft"
+                    >
+                      <GalleryCard
+                        title={item.title}
+                        categoryName={getCategoryName(item)}
+                        imageUrl={item.imageUrl}
+                        index={index}
+                      />
+                      <div className="border-t border-yellow-100 p-4">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteGalleryItem(item._id)}
+                          className="w-full rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
+                        >
+                          Delete Image
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               ) : (

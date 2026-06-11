@@ -1,19 +1,14 @@
-import express from "express";
-import {
-    createCategory,
-    getCategories,
-    deleteCategory,
-} from "../controllers/categoryController.js";
-
-import authMiddleware from "../middleware/authMiddleware.js";
+const express = require("express");
+const {
+  getCategories,
+  createCategory,
+  deleteCategory,
+} = require("../controllers/categoryController");
 
 const router = express.Router();
 
-// 🔒 Protected
-router.post("/", authMiddleware, createCategory);
-router.delete("/:id", authMiddleware, deleteCategory);
-
-// 🌐 Public
 router.get("/", getCategories);
+router.post("/", createCategory);
+router.delete("/:id", deleteCategory);
 
-export default router;
+module.exports = router;

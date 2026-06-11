@@ -18,18 +18,18 @@ const ServiceCard = ({
 }: ServiceCardProps) => {
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-yellow-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow">
-      <div className="aspect-[4/3] overflow-hidden bg-yellow-50">
+      <div className="h-[300px] overflow-hidden bg-yellow-50">
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-[300px] w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <ImagePlaceholder
             label={badge}
             title={title}
-            className="h-full rounded-none transition duration-500 group-hover:scale-105"
+            className="h-[300px] rounded-none transition duration-500 group-hover:scale-105"
           />
         )}
       </div>

@@ -5,6 +5,7 @@ import ImageModal from "../components/ImageModal";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { getCategories } from "../api/categoryApi";
 import { getGalleryItems } from "../api/galleryApi";
+import { galleryPlaceholderVisuals } from "../assets/images";
 import type { Category, GalleryItem } from "../types";
 import { getCategoryId, getCategoryName } from "../utils/gallery";
 
@@ -15,14 +16,7 @@ type ModalItem = {
   label?: string;
 };
 
-const placeholderItems: ModalItem[] = [
-  { title: "Golden Shop Name Board", categoryName: "Shop Boards", label: "SHOP" },
-  { title: "Birthday Glow Board", categoryName: "Birthday Boards", label: "BDAY" },
-  { title: "Wedding Name Light", categoryName: "Wedding Boards", label: "LOVE" },
-  { title: "Room Decor Light", categoryName: "Room Decor", label: "ROOM" },
-  { title: "Business Logo Board", categoryName: "Business Boards", label: "LOGO" },
-  { title: "Custom Name Board", categoryName: "Name Boards", label: "NAME" },
-];
+const placeholderItems: ModalItem[] = galleryPlaceholderVisuals;
 
 const Gallery = () => {
   const [items, setItems] = useState<GalleryItem[]>([]);

@@ -15,3 +15,7 @@ export const uploadGalleryItem = async (formData: FormData) => {
 
   return response.data;
 };
+
+export const deleteGalleryItem = async (id: string): Promise<void> => {
+  await api.delete(`/api/gallery/${id}`);
+};

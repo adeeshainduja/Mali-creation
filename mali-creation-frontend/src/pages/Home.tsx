@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FeatureCard from "../components/FeatureCard";
 import GalleryCard from "../components/GalleryCard";
-import ImagePlaceholder from "../components/ImagePlaceholder";
-import ServiceCard from "../components/ServiceCard";
 import { getGalleryItems } from "../api/galleryApi";
+import { galleryPlaceholderVisuals } from "../assets/images";
+import heroLightBoard from "../assets/images/hero-light-board.jpeg";
 import type { GalleryItem } from "../types";
 import { getCategoryName } from "../utils/gallery";
 
@@ -35,23 +35,149 @@ const features = [
   },
 ];
 
+const serviceDescriptions: Record<string, string> = {
+  "Shop Name Boards":
+    "Bright custom boards for storefronts, counters, salons, cafes, and boutiques.",
+  "Birthday Light Boards":
+    "Personalized glowing boards for birthdays, surprise parties, and gift tables.",
+  "Wedding Boards":
+    "Elegant name boards and romantic signs for wedding stages and photo corners.",
+  "Name Boards": "Personal name, quote, or initials made with a warm glowing finish.",
+  "Business Sign Boards":
+    "Professional sign boards for small brands, offices, and display booths.",
+  "Room Decor Lights":
+    "Soft decorative lights for bedrooms, studios, gaming spaces, and home corners.",
+};
+
 const services = [
-  ["SHOP", "Shop LED Board", "Bright custom boards for storefronts, counters, salons, cafes, and boutiques."],
-  ["BDAY", "Birthday Light Board", "Personalized glowing boards for birthdays, surprise parties, and gift tables."],
-  ["LOVE", "Wedding Light Board", "Elegant name boards and romantic signs for wedding stages and photo corners."],
-  ["NAME", "Name Board", "Personal name, quote, or initials made with a warm glowing finish."],
-  ["SIGN", "Business Sign Board", "Professional sign boards for small brands, offices, and display booths."],
-  ["ROOM", "Room Decor Light", "Soft decorative lights for bedrooms, studios, gaming spaces, and home corners."],
+  {
+    title: "Shop Name Boards",
+    imageUrl: "/images/shop-name-board.jpg",
+  },
+  {
+    title: "Birthday Light Boards",
+    imageUrl: "/images/birthday-board.jpg",
+  },
+  {
+    title: "Wedding Boards",
+    imageUrl: "/images/wedding-board.jpg",
+  },
+  {
+    title: "Name Boards",
+    imageUrl: "/images/name-board.jpg",
+  },
+  {
+    title: "Business Sign Boards",
+    imageUrl: "/images/business-sign-board.jpg",
+  },
+  {
+    title: "Room Decor Lights",
+    imageUrl: "/images/room-decor-light.jpg",
+  },
+].map((service) => ({
+  ...service,
+  description: serviceDescriptions[service.title],
+}));
+
+const placeholders = galleryPlaceholderVisuals;
+
+type HomeServiceCardProps = {
+  title: string;
+  description: string;
+  imageUrl?: string;
+  index: number;
+};
+
+const fallbackStyles = [
+  {
+    bg: "from-yellow-100 via-white to-orange-100",
+    shape: "right-10 top-12 h-16 w-16",
+    panel: "left-7 right-16 bottom-7",
+  },
+  {
+    bg: "from-orange-100 via-yellow-50 to-white",
+    shape: "left-8 top-12 h-14 w-28",
+    panel: "left-16 right-7 bottom-8",
+  },
+  {
+    bg: "from-amber-100 via-white to-yellow-200",
+    shape: "right-12 top-10 h-24 w-10",
+    panel: "left-7 right-7 bottom-7",
+  },
+  {
+    bg: "from-yellow-50 via-orange-100 to-white",
+    shape: "left-10 top-10 h-16 w-16",
+    panel: "left-7 right-20 bottom-8",
+  },
+  {
+    bg: "from-white via-yellow-100 to-orange-200",
+    shape: "right-8 top-14 h-12 w-32",
+    panel: "left-14 right-7 bottom-7",
+  },
+  {
+    bg: "from-orange-50 via-yellow-100 to-white",
+    shape: "left-12 top-12 h-20 w-12",
+    panel: "left-7 right-7 bottom-10",
+  },
 ];
 
-const placeholders = [
-  { title: "Golden Shop Name Board", categoryName: "Shop Boards", label: "SHOP" },
-  { title: "Birthday Glow Board", categoryName: "Birthday Boards", label: "BDAY" },
-  { title: "Wedding Name Light", categoryName: "Wedding Boards", label: "LOVE" },
-  { title: "Room Decor Light", categoryName: "Room Decor", label: "ROOM" },
-  { title: "Business Logo Board", categoryName: "Business Boards", label: "LOGO" },
-  { title: "Custom Name Board", categoryName: "Name Boards", label: "NAME" },
-];
+const HomeServiceCard = ({
+  title,
+  description,
+  imageUrl,
+  index,
+}: HomeServiceCardProps) => {
+  const fallback = fallbackStyles[index % fallbackStyles.length];
+
+  return (
+    <div className="group flex h-full min-h-[470px] flex-col overflow-hidden rounded-3xl border border-yellow-100 bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-glow">
+      <div className="h-[300px] overflow-hidden bg-yellow-50">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            className="h-[300px] w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className={`relative h-[300px] w-full overflow-hidden bg-gradient-to-br ${fallback.bg} transition duration-500 group-hover:scale-105`}
+          >
+            <div className="absolute -left-10 top-8 h-32 w-32 rounded-full bg-yellow-300/40 blur-2xl" />
+            <div className="absolute -right-8 bottom-8 h-36 w-36 rounded-full bg-orange-300/40 blur-2xl" />
+            <div className="absolute inset-x-8 top-8 h-px bg-gradient-to-r from-transparent via-yellow-300 to-transparent" />
+            <div className="absolute inset-x-10 bottom-8 h-2 rounded-full bg-gradient-to-r from-yellow-300 via-orange-300 to-yellow-300 opacity-80 blur-[1px]" />
+            <div className="absolute inset-6 rounded-3xl border border-yellow-200 bg-white/45 shadow-glow backdrop-blur-[2px]" />
+            <div
+              className={`absolute ${fallback.panel} rounded-2xl bg-white/80 p-4 shadow-soft backdrop-blur`}
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+                Mali Creation
+              </p>
+              <p className="mt-1 text-sm font-bold text-textMain">
+                Custom LED Light Board
+              </p>
+            </div>
+            <div className={`absolute rounded-full bg-white/70 shadow-glow ${fallback.shape}`} />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="text-xl font-extrabold text-textMain">{title}</h3>
+        <p className="mt-3 text-sm leading-6 text-textMuted">{description}</p>
+        <p className="mt-5 inline-flex w-fit rounded-full bg-yellow-50 px-4 py-2 text-xs font-bold text-secondary">
+          Custom design available
+        </p>
+        <Link
+          to="/contact"
+          className="mt-auto inline-flex justify-center rounded-xl bg-primaryContainer px-5 py-3 text-sm font-bold text-primary transition hover:shadow-glow"
+        >
+          Contact
+        </Link>
+      </div>
+    </div>
+  );
+};
 
 const Home = () => {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
@@ -116,11 +242,12 @@ const Home = () => {
 
           <div className="relative">
             <div className="absolute inset-4 rounded-[2rem] bg-yellow-300/30 blur-3xl" />
-            <div className="glass-card relative rounded-[2rem] p-5 shadow-soft">
-              <ImagePlaceholder
-                label="Mali Creation"
-                title="Custom LED Light Board"
-                className="min-h-[430px]"
+            <div className="glass-card group relative overflow-hidden rounded-[2rem] p-5 shadow-soft">
+              <div className="absolute inset-6 rounded-3xl bg-orange-200/40 blur-2xl transition group-hover:bg-yellow-300/40" />
+              <img
+                src={heroLightBoard}
+                alt="Custom LED light board by Mali Creation"
+                className="relative h-[420px] w-full rounded-3xl object-cover shadow-soft transition duration-500 group-hover:scale-[1.03]"
               />
             </div>
           </div>
@@ -157,12 +284,13 @@ const Home = () => {
             </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {services.map(([badge, title, description]) => (
-              <ServiceCard
-                key={title}
-                badge={badge}
-                title={title}
-                description={description}
+            {services.map((service, index) => (
+              <HomeServiceCard
+                key={service.title}
+                title={service.title}
+                description={service.description}
+                imageUrl={service.imageUrl}
+                index={index}
               />
             ))}
           </div>

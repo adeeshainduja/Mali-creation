@@ -12,6 +12,12 @@ const navLinks = [
 const Navbar = () => {
   const [open, setOpen] = useState(false);
 
+  const getAdminPath = () => {
+    return localStorage.getItem("mali_token")
+      ? "/admin/dashboard"
+      : "/admin/login";
+  };
+
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive
       ? "text-primary font-bold border-b-2 border-primary pb-1"
@@ -31,7 +37,7 @@ const Navbar = () => {
             </NavLink>
           ))}
 
-          <NavLink to="/admin/login" className="text-textMuted hover:text-primary">
+          <NavLink to={getAdminPath()} className="text-textMuted hover:text-primary">
             Admin
           </NavLink>
         </div>
@@ -68,7 +74,7 @@ const Navbar = () => {
           ))}
 
           <NavLink
-            to="/admin/login"
+            to={getAdminPath()}
             onClick={() => setOpen(false)}
             className="block text-textMuted hover:text-primary font-medium"
           >

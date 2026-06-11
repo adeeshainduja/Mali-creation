@@ -1,27 +1,38 @@
-import Contact from "../models/Contact.js";
+const Contact = require("../models/Contact");
 
-export const sendMessage = async (req, res) => {
+const sendMessage = async (req, res) => {
   try {
-    const { name, email, phone, message } = req.body;
+    const { name, email, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
 
     const contact = await Contact.create({
       name,
       email,
-      phone,
       message,
     });
 
-    res.status(201).json(contact);
+    return res.status(201).json({
+      message: "Message sent successfully",
+      contact,
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
-export const getMessages = async (req, res) => {
+const getMessages = async (req, res) => {
   try {
     const messages = await Contact.find().sort({ createdAt: -1 });
-    res.json(messages);
+    return res.json(messages);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
+};
+
+module.exports = {
+  sendMessage,
+  getMessages,
 };
