@@ -17,10 +17,18 @@ const Footer = () => {
         <div>
           <h4 className="font-bold mb-4 text-textMain">Quick Links</h4>
           <div className="space-y-2 text-sm">
-            <Link className="block hover:text-primary" to="/">Home</Link>
-            <Link className="block hover:text-primary" to="/gallery">Gallery</Link>
-            <Link className="block hover:text-primary" to="/services">Services</Link>
-            <Link className="block hover:text-primary" to="/about">About</Link>
+            <Link className="block hover:text-primary" to="/">
+              Home
+            </Link>
+            <Link className="block hover:text-primary" to="/gallery">
+              Gallery
+            </Link>
+            <Link className="block hover:text-primary" to="/services">
+              Services
+            </Link>
+            <Link className="block hover:text-primary" to="/about">
+              About
+            </Link>
           </div>
         </div>
 
@@ -46,7 +54,7 @@ const Footer = () => {
       </div>
 
       <div className="border-t border-yellow-100 py-5 text-center text-sm text-textMuted">
-        © 2026 Mali Creation. All rights reserved.
+        Copyright 2026 Mali Creation. All rights reserved.
       </div>
     </footer>
   );

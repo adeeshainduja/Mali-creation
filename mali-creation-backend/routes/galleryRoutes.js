@@ -1,17 +1,75 @@
-import express from "express";
-import multer from "multer";
-import { uploadImage, getGallery } from "../controllers/galleryController.js";
-import authMiddleware from "../middleware/authMiddleware.js";
+const express = require("express");
+const multer = require("multer");
+const { v4: uuidv4 } = require("uuid");
+
+const Gallery = require("../models/Gallery");
+const supabase = require("../config/supabase");
 
 const router = express.Router();
 
-// ✅ THIS IS IMPORTANT
-const storage = multer.memoryStorage();
-const upload = multer({ storage });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+});
 
-// ✅ THIS LINE MUST BE CORRECT
-router.post("/", authMiddleware, upload.single("image"), uploadImage);
+router.get("/", async (req, res) => {
+  try {
+    const items = await Gallery.find()
+      .populate("categoryId")
+      .sort({ createdAt: -1 });
 
-router.get("/", getGallery);
+    res.json(items);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch gallery items" });
+  }
+});
 
-export default router;
+router.post("/", upload.single("image"), async (req, res) => {
+  try {
+    const { title, categoryId } = req.body;
+
+    if (!title) {
+      return res.status(400).json({ message: "Title is required" });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Image is required" });
+    }
+
+    const fileExt = req.file.originalname.split(".").pop();
+    const fileName = `${uuidv4()}.${fileExt}`;
+    const filePath = `gallery/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(process.env.SUPABASE_BUCKET)
+      .upload(filePath, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.error(uploadError);
+      return res.status(500).json({ message: "Supabase image upload failed" });
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(process.env.SUPABASE_BUCKET)
+      .getPublicUrl(filePath);
+
+    const galleryItem = await Gallery.create({
+      title,
+      categoryId: categoryId || undefined,
+      imageUrl: publicUrlData.publicUrl,
+      imagePath: filePath,
+    });
+
+    res.status(201).json(galleryItem);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Gallery upload failed" });
+  }
+});
+
+module.exports = router;

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
+const navLinks = [
+  { path: "/", label: "Home" },
+  { path: "/gallery", label: "Gallery" },
+  { path: "/services", label: "Services" },
+  { path: "/about", label: "About" },
+  { path: "/contact", label: "Contact" },
+];
+
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-
-  const navLinks = [
-    { path: "/", label: "Home" },
-    { path: "/gallery", label: "Gallery" },
-    { path: "/services", label: "Services" },
-    { path: "/about", label: "About" },
-    { path: "/contact", label: "Contact" },
-  ];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive
@@ -18,7 +18,7 @@ const Navbar = () => {
       : "text-textMuted hover:text-primary transition-colors";
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-white/85 backdrop-blur-md border-b border-yellow-100 shadow-soft">
+    <header className="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-yellow-100 shadow-soft">
       <nav className="container-custom flex items-center justify-between py-4">
         <Link to="/" className="text-2xl md:text-3xl font-extrabold text-primary">
           Mali Creation
@@ -44,10 +44,13 @@ const Navbar = () => {
         </Link>
 
         <button
-          onClick={() => setOpen(!open)}
-          className="md:hidden text-3xl text-primary"
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className="md:hidden rounded-full border border-yellow-200 px-4 py-2 text-sm font-bold text-primary"
+          aria-expanded={open}
+          aria-label="Toggle navigation menu"
         >
-          ☰
+          Menu
         </button>
       </nav>
 

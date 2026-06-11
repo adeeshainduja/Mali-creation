@@ -1,12 +1,27 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
-const gallerySchema = new mongoose.Schema({
-    title: String,
-    imageUrl: String,
-    categoryId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Category",
+const gallerySchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true,
     },
-}, { timestamps: true });
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+    imagePath: {
+      type: String,
+      required: true,
+    },
+    categoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: false,
+    },
+  },
+  { timestamps: true }
+);
 
-export default mongoose.model("Gallery", gallerySchema);
+module.exports = mongoose.model("Gallery", gallerySchema);

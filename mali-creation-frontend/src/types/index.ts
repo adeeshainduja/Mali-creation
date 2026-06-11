@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export interface Category {
   _id: string;
   name: string;
@@ -55,5 +57,5 @@ export interface GalleryCardProps {
 }
 
 export interface ProtectedRouteProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
